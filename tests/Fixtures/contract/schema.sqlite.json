@@ -1,0 +1,864 @@
+{
+    "approvals": {
+        "columns": [
+            {
+                "name": "id",
+                "type": "integer",
+                "nullable": false,
+                "default": null,
+                "auto_increment": true
+            },
+            {
+                "name": "actor_type",
+                "type": "varchar",
+                "nullable": false,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "actor_id",
+                "type": "integer",
+                "nullable": false,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "approvable_type",
+                "type": "varchar",
+                "nullable": false,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "approvable_id",
+                "type": "integer",
+                "nullable": false,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "status",
+                "type": "varchar",
+                "nullable": false,
+                "default": "'approved'",
+                "auto_increment": false
+            },
+            {
+                "name": "reason",
+                "type": "text",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "approval_request_type",
+                "type": "varchar",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "approval_request_id",
+                "type": "integer",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "decision_scope",
+                "type": "varchar",
+                "nullable": false,
+                "default": "''",
+                "auto_increment": false
+            },
+            {
+                "name": "live",
+                "type": "tinyint(1)",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "decided_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "expires_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "created_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "updated_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "deleted_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "decided_by_type",
+                "type": "varchar",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "decided_by_id",
+                "type": "integer",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "weight",
+                "type": "integer",
+                "nullable": false,
+                "default": "'1'",
+                "auto_increment": false
+            },
+            {
+                "name": "approval_request_stage_id",
+                "type": "integer",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "subject_fingerprint",
+                "type": "varchar",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            }
+        ],
+        "indexes": [
+            {
+                "name": "approvals_actor_approvable_status_index",
+                "columns": [
+                    "actor_id",
+                    "actor_type",
+                    "approvable_id",
+                    "approvable_type"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "approvals_actor_type_actor_id_index",
+                "columns": [
+                    "actor_type",
+                    "actor_id"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "approvals_approvable_type_approvable_id_index",
+                "columns": [
+                    "approvable_type",
+                    "approvable_id"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "approvals_approval_request_stage_id_index",
+                "columns": [
+                    "approval_request_stage_id"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "approvals_approval_request_type_approval_request_id_index",
+                "columns": [
+                    "approval_request_type",
+                    "approval_request_id"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "approvals_decided_by_type_decided_by_id_index",
+                "columns": [
+                    "decided_by_type",
+                    "decided_by_id"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "approvals_expires_at_index",
+                "columns": [
+                    "expires_at"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "approvals_live_decision_unique",
+                "columns": [
+                    "approvable_type",
+                    "approvable_id",
+                    "actor_type",
+                    "actor_id",
+                    "decision_scope",
+                    "live"
+                ],
+                "unique": true,
+                "primary": false
+            },
+            {
+                "name": "approvals_status_index",
+                "columns": [
+                    "status"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "primary",
+                "columns": [
+                    "id"
+                ],
+                "unique": true,
+                "primary": true
+            }
+        ],
+        "foreign_keys": []
+    },
+    "approval_requests": {
+        "columns": [
+            {
+                "name": "id",
+                "type": "integer",
+                "nullable": false,
+                "default": null,
+                "auto_increment": true
+            },
+            {
+                "name": "subject_type",
+                "type": "varchar",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "subject_id",
+                "type": "integer",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "rule",
+                "type": "varchar",
+                "nullable": false,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "quorum",
+                "type": "integer",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "required_approvers",
+                "type": "integer",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "approvers",
+                "type": "text",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "status",
+                "type": "varchar",
+                "nullable": false,
+                "default": "'pending'",
+                "auto_increment": false
+            },
+            {
+                "name": "resolved_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "expires_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "created_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "updated_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "deleted_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "staged",
+                "type": "tinyint(1)",
+                "nullable": false,
+                "default": "'0'",
+                "auto_increment": false
+            },
+            {
+                "name": "reject_on_stage_rejection",
+                "type": "tinyint(1)",
+                "nullable": false,
+                "default": "'1'",
+                "auto_increment": false
+            },
+            {
+                "name": "workflow",
+                "type": "varchar",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "excluded_approvers",
+                "type": "text",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "subject_fingerprint",
+                "type": "varchar",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            }
+        ],
+        "indexes": [
+            {
+                "name": "approval_requests_expires_at_index",
+                "columns": [
+                    "expires_at"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "approval_requests_staged_index",
+                "columns": [
+                    "staged"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "approval_requests_status_index",
+                "columns": [
+                    "status"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "approval_requests_subject_type_subject_id_index",
+                "columns": [
+                    "subject_type",
+                    "subject_id"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "primary",
+                "columns": [
+                    "id"
+                ],
+                "unique": true,
+                "primary": true
+            }
+        ],
+        "foreign_keys": []
+    },
+    "approval_request_stages": {
+        "columns": [
+            {
+                "name": "id",
+                "type": "integer",
+                "nullable": false,
+                "default": null,
+                "auto_increment": true
+            },
+            {
+                "name": "approval_request_id",
+                "type": "integer",
+                "nullable": false,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "position",
+                "type": "integer",
+                "nullable": false,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "name",
+                "type": "varchar",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "rule",
+                "type": "varchar",
+                "nullable": false,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "quorum",
+                "type": "integer",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "required_approvers",
+                "type": "integer",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "approvers",
+                "type": "text",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "status",
+                "type": "varchar",
+                "nullable": false,
+                "default": "'pending'",
+                "auto_increment": false
+            },
+            {
+                "name": "opened_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "cleared_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "created_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "updated_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "deleted_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            }
+        ],
+        "indexes": [
+            {
+                "name": "approval_request_stages_approval_request_id_index",
+                "columns": [
+                    "approval_request_id"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "approval_request_stages_approval_request_id_position_index",
+                "columns": [
+                    "approval_request_id",
+                    "position"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "approval_request_stages_status_index",
+                "columns": [
+                    "status"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "primary",
+                "columns": [
+                    "id"
+                ],
+                "unique": true,
+                "primary": true
+            }
+        ],
+        "foreign_keys": []
+    },
+    "approval_delegations": {
+        "columns": [
+            {
+                "name": "id",
+                "type": "integer",
+                "nullable": false,
+                "default": null,
+                "auto_increment": true
+            },
+            {
+                "name": "delegator_type",
+                "type": "varchar",
+                "nullable": false,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "delegator_id",
+                "type": "integer",
+                "nullable": false,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "delegate_type",
+                "type": "varchar",
+                "nullable": false,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "delegate_id",
+                "type": "integer",
+                "nullable": false,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "starts_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "ends_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "revoked_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "created_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "updated_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "deleted_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "scope_type",
+                "type": "varchar",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "scope_id",
+                "type": "integer",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            }
+        ],
+        "indexes": [
+            {
+                "name": "approval_delegations_delegate_delegator_index",
+                "columns": [
+                    "delegate_id",
+                    "delegate_type",
+                    "delegator_id",
+                    "delegator_type"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "approval_delegations_delegate_scope_index",
+                "columns": [
+                    "delegate_id",
+                    "delegate_type",
+                    "scope_id",
+                    "scope_type"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "approval_delegations_delegate_type_delegate_id_index",
+                "columns": [
+                    "delegate_type",
+                    "delegate_id"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "approval_delegations_delegator_type_delegator_id_index",
+                "columns": [
+                    "delegator_type",
+                    "delegator_id"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "approval_delegations_ends_at_index",
+                "columns": [
+                    "ends_at"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "approval_delegations_revoked_at_index",
+                "columns": [
+                    "revoked_at"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "approval_delegations_scope_type_scope_id_index",
+                "columns": [
+                    "scope_type",
+                    "scope_id"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "primary",
+                "columns": [
+                    "id"
+                ],
+                "unique": true,
+                "primary": true
+            }
+        ],
+        "foreign_keys": []
+    },
+    "approval_confirmations": {
+        "columns": [
+            {
+                "name": "id",
+                "type": "integer",
+                "nullable": false,
+                "default": null,
+                "auto_increment": true
+            },
+            {
+                "name": "subject_type",
+                "type": "varchar",
+                "nullable": false,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "subject_id",
+                "type": "integer",
+                "nullable": false,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "person_type",
+                "type": "varchar",
+                "nullable": false,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "person_id",
+                "type": "integer",
+                "nullable": false,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "payload_hash",
+                "type": "varchar",
+                "nullable": false,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "status",
+                "type": "varchar",
+                "nullable": false,
+                "default": "'pending'",
+                "auto_increment": false
+            },
+            {
+                "name": "reason",
+                "type": "text",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "expires_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "resolved_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "created_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "updated_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            }
+        ],
+        "indexes": [
+            {
+                "name": "approval_confirmations_expires_at_index",
+                "columns": [
+                    "expires_at"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "approval_confirmations_person_type_person_id_index",
+                "columns": [
+                    "person_type",
+                    "person_id"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "approval_confirmations_status_index",
+                "columns": [
+                    "status"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "approval_confirmations_subject_type_subject_id_index",
+                "columns": [
+                    "subject_type",
+                    "subject_id"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "primary",
+                "columns": [
+                    "id"
+                ],
+                "unique": true,
+                "primary": true
+            }
+        ],
+        "foreign_keys": []
+    }
+}

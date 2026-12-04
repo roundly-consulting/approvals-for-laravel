@@ -1,0 +1,133 @@
+{
+    "approvers": {
+        "named": [
+            {
+                "type": "user",
+                "id": 7,
+                "weight": 1
+            },
+            {
+                "type": "user",
+                "id": 12,
+                "weight": 3
+            },
+            {
+                "type": "team",
+                "id": "a1b2",
+                "weight": 0
+            }
+        ],
+        "payload": [
+            {
+                "type": "user",
+                "id": 7,
+                "weight": 1
+            },
+            {
+                "type": "user",
+                "id": 12,
+                "weight": 3
+            },
+            {
+                "type": "team",
+                "id": "a1b2",
+                "weight": 0
+            }
+        ],
+        "empty_payload": null
+    },
+    "excluded_approvers": {
+        "payload": [
+            {
+                "type": "user",
+                "id": 7
+            },
+            {
+                "type": "member",
+                "id": "9"
+            }
+        ],
+        "empty_payload": null
+    },
+    "read_back": {
+        "stored": [
+            {
+                "type": "user",
+                "id": 1,
+                "weight": 2
+            },
+            {
+                "type": "user",
+                "id": "2"
+            },
+            {
+                "type": "user",
+                "id": 3,
+                "weight": "5"
+            },
+            {
+                "type": "user",
+                "id": 4.5,
+                "weight": 1
+            },
+            {
+                "id": 5,
+                "weight": 1
+            },
+            {
+                "type": 7,
+                "id": 6
+            },
+            "not an approver",
+            {
+                "type": "team",
+                "id": "x9",
+                "weight": -2
+            }
+        ],
+        "approvers": [
+            {
+                "type": "user",
+                "id": 1,
+                "weight": 2
+            },
+            {
+                "type": "user",
+                "id": "2",
+                "weight": 1
+            },
+            {
+                "type": "user",
+                "id": 3,
+                "weight": 1
+            },
+            {
+                "type": "team",
+                "id": "x9",
+                "weight": -2
+            }
+        ]
+    },
+    "decision_scope": [
+        {
+            "request": null,
+            "stage": null,
+            "key": ""
+        },
+        {
+            "request": null,
+            "stage": 4,
+            "key": ""
+        },
+        {
+            "request": 12,
+            "stage": null,
+            "key": "r12"
+        },
+        {
+            "request": 12,
+            "stage": 34,
+            "key": "r12:s34"
+        }
+    ]
+}

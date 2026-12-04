@@ -1,0 +1,164 @@
+{
+    "vectors": [
+        {
+            "status": "pending",
+            "approved": 0,
+            "required": 0,
+            "threshold": null,
+            "total_stages": 0,
+            "cleared_stages": 0,
+            "ratio": 0,
+            "percentage": 0
+        },
+        {
+            "status": "pending",
+            "approved": 1,
+            "required": 3,
+            "threshold": null,
+            "total_stages": 0,
+            "cleared_stages": 0,
+            "ratio": 0.333333,
+            "percentage": 33
+        },
+        {
+            "status": "pending",
+            "approved": 2,
+            "required": 3,
+            "threshold": 2,
+            "total_stages": 0,
+            "cleared_stages": 0,
+            "ratio": 1,
+            "percentage": 100
+        },
+        {
+            "status": "pending",
+            "approved": 5,
+            "required": 3,
+            "threshold": null,
+            "total_stages": 0,
+            "cleared_stages": 0,
+            "ratio": 1,
+            "percentage": 100
+        },
+        {
+            "status": "pending",
+            "approved": 0,
+            "required": 0,
+            "threshold": 4,
+            "total_stages": 0,
+            "cleared_stages": 0,
+            "ratio": 0,
+            "percentage": 0
+        },
+        {
+            "status": "pending",
+            "approved": 1,
+            "required": 1,
+            "threshold": null,
+            "total_stages": 3,
+            "cleared_stages": 1,
+            "ratio": 0.333333,
+            "percentage": 33
+        },
+        {
+            "status": "pending",
+            "approved": 0,
+            "required": 2,
+            "threshold": null,
+            "total_stages": 3,
+            "cleared_stages": 3,
+            "ratio": 1,
+            "percentage": 100
+        },
+        {
+            "status": "pending",
+            "approved": 2,
+            "required": 2,
+            "threshold": null,
+            "total_stages": 3,
+            "cleared_stages": 2,
+            "ratio": 0.666667,
+            "percentage": 67
+        },
+        {
+            "status": "approved",
+            "approved": 0,
+            "required": 0,
+            "threshold": null,
+            "total_stages": 0,
+            "cleared_stages": 0,
+            "ratio": 1,
+            "percentage": 100
+        },
+        {
+            "status": "approved",
+            "approved": 1,
+            "required": 3,
+            "threshold": null,
+            "total_stages": 0,
+            "cleared_stages": 0,
+            "ratio": 0.333333,
+            "percentage": 33
+        },
+        {
+            "status": "approved",
+            "approved": 2,
+            "required": 3,
+            "threshold": 2,
+            "total_stages": 0,
+            "cleared_stages": 0,
+            "ratio": 1,
+            "percentage": 100
+        },
+        {
+            "status": "approved",
+            "approved": 5,
+            "required": 3,
+            "threshold": null,
+            "total_stages": 0,
+            "cleared_stages": 0,
+            "ratio": 1,
+            "percentage": 100
+        },
+        {
+            "status": "approved",
+            "approved": 0,
+            "required": 0,
+            "threshold": 4,
+            "total_stages": 0,
+            "cleared_stages": 0,
+            "ratio": 0,
+            "percentage": 0
+        },
+        {
+            "status": "approved",
+            "approved": 1,
+            "required": 1,
+            "threshold": null,
+            "total_stages": 3,
+            "cleared_stages": 1,
+            "ratio": 0.333333,
+            "percentage": 33
+        },
+        {
+            "status": "approved",
+            "approved": 0,
+            "required": 2,
+            "threshold": null,
+            "total_stages": 3,
+            "cleared_stages": 3,
+            "ratio": 1,
+            "percentage": 100
+        },
+        {
+            "status": "approved",
+            "approved": 2,
+            "required": 2,
+            "threshold": null,
+            "total_stages": 3,
+            "cleared_stages": 2,
+            "ratio": 0.666667,
+            "percentage": 67
+        }
+    ]
+}
