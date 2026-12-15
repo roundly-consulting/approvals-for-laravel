@@ -38,9 +38,8 @@ final class ApproveAction
         }
 
         try {
-            $target = $this->decisionTarget($actor, $approvable, $request);
 
-            $recorded = $this->recordDecision($target, ApprovalStatus::Approved, $data);
+            [$target, $recorded] = $this->decideInOpenStage($actor, $approvable, $request, ApprovalStatus::Approved, $data);
         } catch (ClosedApprovalRequestException $closed) {
             return $this->heldInClosedRound($closed, $actor, $approvable, ApprovalStatus::Approved);
         }

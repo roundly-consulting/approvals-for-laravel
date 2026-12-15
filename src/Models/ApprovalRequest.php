@@ -188,6 +188,25 @@ class ApprovalRequest extends Model
             return $this;
         }
 
+        // Under the round's row lock, which every decision write takes too: the tally and
+        // the close (or a stage's settle) see no decision written or withdrawn in between.
+        return $this->getConnection()->transaction(function (): static {
+            $locked = $this->newQuery()->whereKey($this->getKey())->lockForUpdate()->first();
+
+            if ($locked instanceof self) {
+                $this->setRawAttributes($locked->getAttributes(), true);
+            }
+
+            return $this->resolveLocked();
+        });
+    }
+
+    private function resolveLocked(): static
+    {
+        if ($this->status->isFinal()) {
+            return $this;
+        }
+
         if ($this->isOverdue()) {
             $this->finalize(ApprovalStatus::Expired);
 

@@ -4,6 +4,14 @@ All notable changes to `approvals-for-laravel` are documented in this file. The 
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- A decision never lands in a stage that settled while it was being written: the write re-checks
+  its stage under the round lock and the decision is worked out again for the stage open now;
+  `resolve()` tallies and closes under the same lock.
+
 ## 2.4.0 - 2026-11-23
 
 **Upgrade note:** scoped delegations need the new migration `0010_add_scope_to_approval_delegations_table`

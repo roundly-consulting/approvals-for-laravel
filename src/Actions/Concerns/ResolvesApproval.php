@@ -18,6 +18,7 @@ use RoundlyConsulting\Approvals\Events\ApprovalStatusChanged;
 use RoundlyConsulting\Approvals\Exceptions\ChangedApprovalSubjectException;
 use RoundlyConsulting\Approvals\Exceptions\ClosedApprovalRequestException;
 use RoundlyConsulting\Approvals\Exceptions\InvalidApprovalRequestException;
+use RoundlyConsulting\Approvals\Exceptions\StageSettledException;
 use RoundlyConsulting\Approvals\Exceptions\UnauthorizedApprovalException;
 use RoundlyConsulting\Approvals\Models\Approval;
 use RoundlyConsulting\Approvals\Models\ApprovalRequest;
@@ -251,6 +252,7 @@ trait ResolvesApproval
     private function writeDecision(DecisionTarget $target, ApprovalStatus $to, DecisionData $data): RecordedDecision
     {
         $this->ensureRoundStillOpen($target->request);
+        $this->ensureStageStillOpen($target);
         $this->ensureStillNamed($target);
         $fingerprint = $this->ensureSubjectUnchanged($target);
 
@@ -432,6 +434,47 @@ trait ResolvesApproval
 
         if ($stored instanceof ApprovalRequest && $stored->status !== ApprovalStatus::Pending) {
             throw ClosedApprovalRequestException::for($stored);
+        }
+    }
+
+    /**
+     * Run inside the write's transaction, after the request lock (which a resolution
+     * takes too): refuse the write when its stage settled after the target was resolved,
+     * so a decision never counts in a stage that takes no more.
+     *
+     * @throws StageSettledException
+     */
+    protected function ensureStageStillOpen(DecisionTarget $target): void
+    {
+        if (! $target->stage instanceof ApprovalRequestStage) {
+            return;
+        }
+
+        $stored = $target->stage->newQuery()->whereKey($target->stage->getKey())->first() ?? $target->stage;
+
+        if ($stored->status !== ApprovalStatus::Pending) {
+            throw StageSettledException::for($stored);
+        }
+    }
+
+    /**
+     * Work the decision target out and record the decision, again (up to three attempts)
+     * when its stage settled in between: the decision then counts in the stage open now.
+     *
+     * @return array{DecisionTarget, RecordedDecision}
+     */
+    protected function decideInOpenStage(Model $actor, Model $approvable, ?ApprovalRequest $request, ApprovalStatus $to, DecisionData $data): array
+    {
+        for ($attempt = 1; ; $attempt++) {
+            try {
+                $target = $this->decisionTarget($actor, $approvable, $request);
+
+                return [$target, $this->recordDecision($target, $to, $data)];
+            } catch (StageSettledException $settled) {
+                if ($attempt >= 3) {
+                    throw $settled;
+                }
+            }
         }
     }
 

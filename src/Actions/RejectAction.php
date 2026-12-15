@@ -31,11 +31,9 @@ final class RejectAction
         $data ??= DecisionData::rejected();
 
         try {
-            $target = $this->decisionTarget($actor, $approvable, $request);
-
             // Rejecting over an earlier approval withdraws that approval: only the latest
             // decision of an actor counts.
-            $recorded = $this->recordDecision($target, ApprovalStatus::Rejected, $data);
+            [$target, $recorded] = $this->decideInOpenStage($actor, $approvable, $request, ApprovalStatus::Rejected, $data);
         } catch (ClosedApprovalRequestException $closed) {
             return $this->heldInClosedRound($closed, $actor, $approvable, ApprovalStatus::Rejected);
         }

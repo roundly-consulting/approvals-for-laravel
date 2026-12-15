@@ -11,6 +11,7 @@ use RoundlyConsulting\Approvals\Events\ApprovalRequestResolved;
 use RoundlyConsulting\Approvals\Events\ApprovalStageCleared;
 use RoundlyConsulting\Approvals\Events\ApprovalStatusChanged;
 use RoundlyConsulting\Approvals\Models\ApprovalRequest;
+use RoundlyConsulting\Approvals\Tests\Fixtures\ApprovesFirstResolver;
 use RoundlyConsulting\Approvals\Tests\ReleaseTestModel;
 use RoundlyConsulting\Approvals\Tests\ReviewerTestModel;
 
@@ -84,4 +85,31 @@ it('clears a stage once when a stale request copy resolves it again', function (
     $stale->resolve();
 
     Event::assertDispatchedTimes(ApprovalStageCleared::class, 1);
+});
+
+// 2026-12-15 chat review (Rust twin): a decision whose stage settled between choosing it and
+// writing was stored in the settled stage, so the stage now open kept waiting for it.
+it('never lands a decision in a stage that settled meanwhile', function (): void {
+    $release = ReleaseTestModel::create();
+    [$a, $b, $c] = [ReviewerTestModel::create(), ReviewerTestModel::create(), ReviewerTestModel::create()];
+
+    $release->requestStagedApproval([
+        new StageDefinition([$a, $b], ApprovalRule::Any),
+        new StageDefinition([$a, $c], ApprovalRule::Unanimous),
+    ]);
+
+    config()->set('approvals.exclusions.resolver', ApprovesFirstResolver::class);
+    ApprovesFirstResolver::$other = $b;
+
+    // B's approval settles stage one and opens stage two while A's decision is under way.
+    $decision = $a->approve($release);
+
+    $second = $release->currentStage();
+
+    expect($second?->position)->toBe(2)
+        ->and($decision->approval_request_stage_id)->toBe($second?->getKey());
+
+    $c->approve($release);
+
+    expect($release->currentApprovalStatus())->toBe(ApprovalStatus::Approved);
 });
