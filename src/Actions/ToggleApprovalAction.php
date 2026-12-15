@@ -57,12 +57,33 @@ final class ToggleApprovalAction
         $live = app(LiveDecisions::class)->in($target);
 
         if ($live instanceof Approval && $live->status === ApprovalStatus::Approved) {
-            $this->writeInSlot(function () use ($target, $live, $data): void {
+            $withdrawn = $this->writeInSlot(function () use ($target, $live, $data): ?Approval {
                 $this->ensureRoundStillOpen($target->request);
 
-                $live->cancel($data->reason);
-                $live->delete();
+                // Re-read under a row lock: a decision superseded since it was read (the actor
+                // rejected meanwhile) is no longer this toggle's to withdraw.
+                $fresh = $live->newQuery()
+                    ->whereKey($live->getKey())
+                    ->where('status', ApprovalStatus::Approved)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (! $fresh instanceof Approval) {
+                    return null;
+                }
+
+                $fresh->cancel($data->reason);
+                $fresh->delete();
+
+                return $fresh;
             });
+
+            // Superseded meanwhile: the toggle runs as if after that decision, so it approves.
+            if (! $withdrawn instanceof Approval) {
+                return $this->execute($actor, $approvable, $data, $request);
+            }
+
+            $live = $withdrawn;
 
             // Toggling off withdraws the approval, so it announces it as cancel() does.
             ApprovalCancelled::dispatch($live);

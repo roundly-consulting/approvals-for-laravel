@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Event;
+use RoundlyConsulting\Approvals\Actions\ExpireApprovalsAction;
 use RoundlyConsulting\Approvals\DataTransferObjects\StageDefinition;
 use RoundlyConsulting\Approvals\Enums\ApprovalRule;
 use RoundlyConsulting\Approvals\Enums\ApprovalStatus;
+use RoundlyConsulting\Approvals\Events\ApprovalExpired;
 use RoundlyConsulting\Approvals\Events\ApprovalRequestResolved;
 use RoundlyConsulting\Approvals\Events\ApprovalStageCleared;
 use RoundlyConsulting\Approvals\Events\ApprovalStatusChanged;
+use RoundlyConsulting\Approvals\Facades\Approvals;
+use RoundlyConsulting\Approvals\Models\Approval;
 use RoundlyConsulting\Approvals\Models\ApprovalRequest;
 use RoundlyConsulting\Approvals\Tests\Fixtures\ApprovesFirstResolver;
 use RoundlyConsulting\Approvals\Tests\ReleaseTestModel;
@@ -112,4 +116,62 @@ it('never lands a decision in a stage that settled meanwhile', function (): void
     $c->approve($release);
 
     expect($release->currentApprovalStatus())->toBe(ApprovalStatus::Approved);
+});
+
+it('lapses a decision its actor changed during the sweep only once', function (): void {
+    CarbonImmutable::setTestNow('2026-12-15 12:00:00');
+
+    $release = ReleaseTestModel::create();
+    [$ada, $bob] = [ReviewerTestModel::create(), ReviewerTestModel::create()];
+
+    Approvals::for($release)->as($ada)->expiresIn(60)->approve();
+    $bobs = Approvals::for($release)->as($bob)->expiresIn(60)->approve();
+
+    CarbonImmutable::setTestNow('2026-12-15 12:05:00');
+
+    $expired = [];
+    $reapproved = false;
+    Event::listen(ApprovalExpired::class, function (ApprovalExpired $event) use (&$expired, &$reapproved, $bob, $release): void {
+        $expired[] = $event->approval->getKey();
+
+        // Expiring ada's decision has bob approve again, which lapses his overdue one first.
+        if (! $reapproved) {
+            $reapproved = true;
+            $bob->approve($release);
+        }
+    });
+
+    $swept = app(ExpireApprovalsAction::class)->execute();
+
+    expect(array_count_values($expired)[$bobs->getKey()] ?? 0)->toBe(1)
+        ->and($swept)->toBe(1);
+});
+
+it('never withdraws an approval superseded after the toggle read it', function (): void {
+    $release = ReleaseTestModel::create();
+    $ada = ReviewerTestModel::create();
+
+    $approved = $ada->approve($release);
+
+    $changes = [];
+    Event::listen(ApprovalStatusChanged::class, function (ApprovalStatusChanged $event) use (&$changes): void {
+        if ($event->subject instanceof Approval) {
+            $changes[] = [$event->subject->getKey(), $event->from];
+        }
+    });
+
+    // The toggle reads ada's approval twice (the overdue check, then the one it withdraws):
+    // the second read has her reject first.
+    $reads = 0;
+    Approval::retrieved(function (Approval $approval) use (&$reads, $ada, $release, $approved): void {
+        if ($approval->is($approved) && ++$reads === 2) {
+            $ada->reject($release);
+        }
+    });
+
+    $ada->toggleApproval($release);
+
+    $left = array_filter($changes, fn (array $change): bool => $change[0] === $approved->getKey() && $change[1] === ApprovalStatus::Approved);
+
+    expect($left)->toHaveCount(1);
 });

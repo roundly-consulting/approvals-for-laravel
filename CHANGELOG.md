@@ -11,6 +11,10 @@ All notable changes to `approvals-for-laravel` are documented in this file. The 
 - A decision never lands in a stage that settled while it was being written: the write re-checks
   its stage under the round lock and the decision is worked out again for the stage open now;
   `resolve()` tallies and closes under the same lock.
+- The expiry sweep lapses a decision only while it is still as read (one conditional update): a
+  decision its actor re-decided meanwhile is no longer lapsed, announced and counted again.
+- A toggle re-reads the approval it withdraws under a row lock: one superseded meanwhile is no
+  longer cancelled, trashed and announced again; the toggle approves instead.
 
 ## 2.4.0 - 2026-11-23
 

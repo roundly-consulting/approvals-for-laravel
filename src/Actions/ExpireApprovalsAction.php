@@ -49,11 +49,15 @@ final class ExpireApprovalsAction
             ->when($subjectType !== null, static fn (Builder $query): Builder => $query->where('approvable_type', $subjectType))
             ->get();
 
+        $count = 0;
+
         foreach ($approvals as $approval) {
-            $this->lapse($approval);
+            if ($this->lapse($approval)) {
+                $count++;
+            }
         }
 
-        return $approvals->count();
+        return $count;
     }
 
     private function expireRequests(CarbonInterface $now, ?string $subjectType): int
@@ -78,15 +82,28 @@ final class ExpireApprovalsAction
         return $count;
     }
 
-    private function lapse(Approval $approval): void
+    private function lapse(Approval $approval): bool
     {
         $from = $approval->status;
 
-        $approval->markExpired();
+        // The row may have changed since the sweep read it (its actor decided again, which
+        // lapses it first): only a decision still as read is lapsed and announced.
+        $claimed = $approval->newQuery()
+            ->whereKey($approval->getKey())
+            ->where('status', $from)
+            ->update(['status' => ApprovalStatus::Expired, 'decided_at' => CarbonImmutable::now()]);
+
+        if ($claimed === 0) {
+            return false;
+        }
+
+        $approval->refresh();
 
         ApprovalExpired::dispatch($approval);
 
         ApprovalStatusChanged::dispatch($approval, $from, ApprovalStatus::Expired, $this->actorOf($approval));
+
+        return true;
     }
 
     /**
