@@ -6,6 +6,8 @@ All notable changes to `approvals-for-laravel` are documented in this file. The 
 
 ## Unreleased
 
+## 2.4.1 - 2026-12-16
+
 ### Fixed
 
 - A decision never lands in a stage that settled while it was being written: the write re-checks
